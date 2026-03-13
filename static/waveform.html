@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 80px;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="c"></canvas>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const BARS = 55, GAP = 3;
+
+    function resize() {
+      canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+      canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let analyser = null, dataArray = null;
+    let smoothed = new Float32Array(BARS).fill(0);
+
+    async function startMic() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const src = ac.createMediaStreamSource(stream);
+        analyser = ac.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.75;
+        src.connect(analyser);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      } catch (e) { }
+      draw();
+    }
+
+    function draw() {
+      requestAnimationFrame(draw);
+      const W = canvas.offsetWidth;
+      const H = canvas.offsetHeight;
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = H / 2;
+      const barW = (W - (BARS - 1) * GAP) / BARS;
+
+      let raw = new Float32Array(BARS).fill(0);
+
+      if (analyser && dataArray) {
+        analyser.getByteFrequencyData(dataArray);
+        const binPerBar = Math.floor(dataArray.length / BARS);
+        for (let i = 0; i < BARS; i++) {
+          let sum = 0;
+          for (let j = 0; j < binPerBar; j++) sum += dataArray[i * binPerBar + j];
+          raw[i] = (sum / binPerBar) / 255;
+        }
+      }
+
+      for (let i = 0; i < BARS; i++) {
+        smoothed[i] = smoothed[i] * 0.82 + raw[i] * 0.18;
+      }
+
+      for (let i = 0; i < BARS; i++) {
+        const amp = smoothed[i];
+        const x = i * (barW + GAP);
+
+        if (amp < 0.015) {
+          // Silent: draw tiny dotted tick
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(x, cx - 1, barW, 2);
+        } else {
+          // Active: draw animated bar with glow
+          const barH = Math.max(4, amp * H * 2.2);
+          const y = cx - barH / 2;
+          const radius = Math.min(barW / 2, barH / 2);
+
+          // Gradient: brighter center
+          const grad = ctx.createLinearGradient(0, y, 0, y + barH);
+          grad.addColorStop(0, `rgba(255,255,255,${0.5 + amp * 0.5})`);
+          grad.addColorStop(0.5, `rgba(255,255,255,${0.85 + amp * 0.15})`);
+          grad.addColorStop(1, `rgba(255,255,255,${0.5 + amp * 0.5})`);
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x, y, barW, barH, radius);
+          ctx.fill();
+        }
+      }
+    }
+
+    startMic();
+  </script>
+</body>
+
+</html>

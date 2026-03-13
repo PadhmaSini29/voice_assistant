@@ -1,0 +1,17 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+build/
+dist/
+*.log
+.voiceenv/
+**/site-packages/
+bin/
+Include/
+Lib/
+Scripts/
+share/
+pyvenv.cfg

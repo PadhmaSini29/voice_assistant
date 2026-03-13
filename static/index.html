@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Voice Assistant — Real-Time</title>
+  <meta name="description"
+    content="Real-time AI voice assistant with streaming STT, LLM and TTS, wake word, and word-synced subtitles." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- ── Ambient Background ──────────────────────────────────────────── -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+  <canvas id="particles"></canvas>
+
+  <!-- ── App Shell ──────────────────────────────────────────────────── -->
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">VoiceAI</span>
+      </div>
+      <div class="header-status">
+        <span class="dot" id="ws-dot"></span>
+        <span id="ws-label">Connecting…</span>
+      </div>
+      <button class="btn-icon" id="btn-clear" title="Clear conversation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6M14 11v6" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main -->
+    <main class="main">
+
+      <!-- State ring + orb -->
+      <section class="orb-section">
+        <div class="orb-wrap" id="orb-wrap">
+          <div class="ring ring-outer"></div>
+          <div class="ring ring-mid"></div>
+          <div class="orb" id="main-orb">
+            <div class="orb-inner"></div>
+            <svg class="orb-wave" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <path id="wave-path" fill="rgba(139,92,246,0.15)" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- State label -->
+        <div class="state-label" id="state-label">Idle</div>
+
+        <!-- Controls -->
+        <div class="controls">
+          <button class="btn-speak" id="btn-speak" aria-label="Start speaking">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4z" />
+              <path d="M19 10a7 7 0 0 1-14 0" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+            <span>Speak</span>
+          </button>
+          <button class="btn-interrupt" id="btn-interrupt" aria-label="Interrupt assistant">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <!-- Wake word toggle -->
+        <label class="toggle-row" id="wake-word-row">
+          <div class="toggle" id="wake-toggle">
+            <input type="checkbox" id="wake-checkbox" />
+            <span class="slider"></span>
+          </div>
+          <span class="toggle-label">Wake word <em>"Hey Assistant"</em></span>
+        </label>
+      </section>
+
+      <!-- Conversation + subtitles -->
+      <section class="chat-section">
+
+        <!-- Word-sync subtitle bar -->
+        <div class="subtitle-bar" id="subtitle-bar">
+          <span id="subtitle-text"></span>
+        </div>
+
+        <!-- Conversation history -->
+        <div class="conversation" id="conversation">
+          <div class="convo-placeholder">
+            <span class="placeholder-icon">💬</span>
+            <p>Your conversation will appear here.</p>
+          </div>
+        </div>
+
+        <!-- Current assistant response building up -->
+        <div class="live-response" id="live-response"></div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      Powered by <strong>Silero VAD</strong> · <strong>Sarvam STT</strong> · <strong>Groq LLM</strong> · <strong>Sarvam
+        TTS</strong>
+    </footer>
+
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
